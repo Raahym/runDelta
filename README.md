@@ -119,6 +119,27 @@ Use a deterministic command for output checks. Timestamps and random progress me
 
 Both checks also work with `diff`. Without checks, a read-only diff of two complete snapshots returns success even if the original commands failed.
 
+### See a failed output check
+
+In a temporary directory with runDelta installed, record a deterministic command:
+
+```sh
+rundelta record --name demo -- python -c "print(1)"
+rundelta compare --name demo --fail-on-change
+```
+
+The comparison replays the baseline command and exits with status 0 because the
+output matches. Run the following command to compare a different output:
+
+```sh
+rundelta compare --name demo --fail-on-change -- python -c "print(2)"
+```
+
+Python exits successfully, but runDelta exits with status 1 because the
+output changed. Immediately after the comparison, use `echo $?` in Bash or
+`$LASTEXITCODE` in PowerShell to inspect the status. The named `demo` baseline
+still contains the original output; the default baseline is unchanged.
+
 ## Storage and measurement limits
 
 runDelta stores SQLite history in `.rundelta/` under the current directory. The database includes command arguments, Git HEAD when available, output previews, watched file previews and custom metrics. A Git revision does not capture uncommitted changes. Only replay commands from trusted histories. Review reports before sharing them, as commands and output may contain private data.
